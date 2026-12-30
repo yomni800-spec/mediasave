@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaSave — Clean All-in-One Media Downloader Interface</title>
+  <meta
+    name="description"
+    content="MediaSave is a modern, mobile-first frontend interface for previewing media links from YouTube, Instagram, and Facebook with instant platform detection."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231d63ed'/%3E%3Cpath d='M16 7v12m0 0-5-5m5 5 5-5M9 23.5h14' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Accessible skip link -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header & Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="MediaSave Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3.5V14.5M12 14.5L7.5 10M12 14.5L16.5 10"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M5 17.5C5 18.8807 6.11929 20 7.5 20H16.5C17.8807 20 19 18.8807 19 17.5"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-name">Media<span>Save</span></span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#downloader" class="nav-link">Home</a>
+        <a href="#preview-section" class="nav-link">Preview</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+        <button type="button" class="nav-link nav-btn" data-open-modal="aboutModal">About</button>
+        <button type="button" class="nav-link nav-btn" data-open-modal="contactModal">Contact</button>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobileNav"
+      >
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+      <div class="container mobile-nav-inner">
+        <a href="#downloader" class="mobile-nav-link">Home</a>
+        <a href="#preview-section" class="mobile-nav-link">Preview</a>
+        <a href="#faq" class="mobile-nav-link">FAQ</a>
+        <button type="button" class="mobile-nav-link mobile-nav-btn" data-open-modal="aboutModal">About</button>
+        <button type="button" class="mobile-nav-link mobile-nav-btn" data-open-modal="contactModal">Contact</button>
+        <button type="button" class="mobile-nav-link mobile-nav-btn" data-open-modal="privacyModal">Privacy Policy</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero & URL Downloader Section -->
+    <section class="hero" id="downloader" aria-labelledby="heroHeading">
+      <div class="container hero-inner">
+        <h1 id="heroHeading" class="hero-title">Download Your Media</h1>
+        <p class="hero-subtitle">
+          Paste a link from YouTube, Instagram, or Facebook to detect the platform and inspect a clean demo preview.
+        </p>
+
+        <!-- Main URL Input Card -->
+        <form class="url-card" id="mediaForm" novalidate>
+          <div class="url-input-wrap" id="inputWrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M10.5 13.5L13.5 10.5M9.5 17H7C4.79086 17 3 15.2091 3 13C3 10.7909 4.79086 9 7 9H9.5M14.5 7H17C19.2091 7 21 8.79086 21 11C21 13.2091 19.2091 15 17 15H14.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
+            <label for="mediaUrlInput" class="sr-only">Paste video or media URL</label>
+            <input
+              type="url"
+              id="mediaUrlInput"
+              class="url-input"
+              placeholder="Paste a YouTube, Instagram, or Facebook link..."
+              autocomplete="off"
+              inputmode="url"
+              spellcheck="false"
+            />
+
+            <span class="detected-badge" id="detectedBadge" hidden aria-live="polite">
+              <span class="detected-dot" aria-hidden="true"></span>
+              <span id="detectedPlatformText">Detected</span>
+            </span>
+
+            <button
+              type="button"
+              class="clear-btn"
+              id="clearBtn"
+              aria-label="Clear URL input"
+              hidden
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="url-actions">
+            <button type="button" class="btn btn-secondary" id="pasteBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="8" y="3" width="8" height="4" rx="1.5" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M8 5H6.5C5.67157 5 5 5.67157 5 6.5V19.5C5 20.3284 5.67157 21 6.5 21H17.5C18.3284 21 19 20.3284 19 19.5V6.5C19 5.67157 18.3284 5 17.5 5H16"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span>Paste Link</span>
+            </button>
+
+            <button type="submit" class="btn btn-primary" id="fetchBtn">
+              <span class="btn-spinner" aria-hidden="true" hidden></span>
+              <span id="fetchBtnLabel">Fetch Media</span>
+              <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M5 12H19M19 12L13 6M19 12L13 18"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Feedback / Validation Message -->
+        <div class="status-message" id="statusMessage" role="alert" aria-live="polite" hidden>
+          <span class="status-icon" id="statusIcon" aria-hidden="true"></span>
+          <span id="statusText"></span>
+        </div>
+
+        <!-- Supported Platforms (Clickable to try demo URLs) -->
+        <div class="platforms-block" aria-label="Supported platforms">
+          <p class="platforms-label">Supported platforms — click any icon to load a demo link:</p>
+          <div class="platform-list">
+            <button type="button" class="platform-item" data-sample="youtube" id="platformYoutube">
+              <span class="platform-icon platform-youtube" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z" />
+                </svg>
+              </span>
+              <span class="platform-name">YouTube</span>
+            </button>
+
+            <button type="button" class="platform-item" data-sample="instagram" id="platformInstagram">
+              <span class="platform-icon platform-instagram" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                  <circle cx="12" cy="12" r="4.25" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <span class="platform-name">Instagram</span>
+            </button>
+
+            <button type="button" class="platform-item" data-sample="facebook" id="platformFacebook">
+              <span class="platform-icon platform-facebook" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13.5 22v-8.2h2.76l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14A22.7 22.7 0 0 0 14.3 4c-2.46 0-4.15 1.5-4.15 4.26v2.34H7.37v3.2h2.78V22h3.35Z" />
+                </svg>
+              </span>
+              <span class="platform-name">Facebook</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Preview & Download Options Section -->
+    <section class="preview-section" id="preview-section" aria-labelledby="previewHeading">
+      <div class="container">
+        <div class="section-heading">
+          <h2 id="previewHeading">Media Preview &amp; Options</h2>
+          <p>Frontend demo mode — preview states illustrate how MediaSave displays detected links without scraping or fake downloads.</p>
+        </div>
+
+        <!-- Idle Empty State -->
+        <div class="preview-card preview-empty" id="emptyState">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.8" />
+              <path d="M10 9.5L15 12L10 14.5V9.5Z" fill="currentColor" />
+            </svg>
+          </div>
+          <h3>Ready to preview a link</h3>
+          <p>
+            Paste a YouTube, Instagram, or Facebook URL above and click <strong>Fetch Media</strong>, or tap one of the platform icons to load an example.
+          </p>
+        </div>
+
+        <!-- Loading Skeleton State -->
+        <div class="preview-card preview-loading" id="loadingState" hidden aria-live="polite" aria-busy="true">
+          <div class="loading-header">
+            <span class="loading-ring" aria-hidden="true"></span>
+            <div>
+              <p class="loading-title">Analyzing link &amp; preparing demo preview…</p>
+              <p class="loading-subtitle" id="loadingSubtitle">Checking URL structure and platform</p>
+            </div>
+          </div>
+
+          <div class="skeleton-layout">
+            <div class="skeleton-box skeleton-thumb"></div>
+            <div class="skeleton-details">
+              <div class="skeleton-box skeleton-line short"></div>
+              <div class="skeleton-box skeleton-line full"></div>
+              <div class="skeleton-box skeleton-line medium"></div>
+              <div class="skeleton-options">
+                <div class="skeleton-box skeleton-row"></div>
+                <div class="skeleton-box skeleton-row"></div>
+                <div class="skeleton-box skeleton-row"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loaded Demo Preview & Download Options State -->
+        <div class="preview-result" id="resultState" hidden aria-live="polite">
+          <!-- Video Preview Area -->
+          <article class="preview-card media-preview-card">
+            <div class="media-thumb-wrap">
+              <img
+                id="previewThumbnail"
+                src="assets/youtube-preview.jpg"
+                alt="Demo video preview thumbnail"
+                class="media-thumb"
+              />
+              <video
+                id="previewVideo"
+                class="media-live-video"
+                controls
+                playsinline
+                preload="metadata"
+                hidden
+              ></video>
+              <div id="previewAudioWrap" class="media-live-audio-wrap" hidden>
+                <span class="audio-wave-label">Audio Preview</span>
+                <audio id="previewAudio" class="media-live-audio" controls preload="metadata"></audio>
+              </div>
+              <span class="media-duration" id="previewDuration">04:18</span>
+              <span class="media-demo-tag" id="previewTag">Demo Preview</span>
+            </div>
+
+            <div class="media-info">
+              <div class="media-meta-top">
+                <span class="source-pill" id="previewPlatformPill">YouTube</span>
+                <span class="media-host" id="previewHost">youtube.com</span>
+              </div>
+
+              <h3 class="media-title" id="previewTitle">Sample Video Title</h3>
+              <p class="media-author" id="previewAuthor">Creator Name</p>
+              <p class="media-note" id="previewNote">
+                This is a frontend-only demo preview. No third-party media is scraped, bypassed, or downloaded.
+              </p>
+
+              <div class="media-url-display">
+                <span class="media-url-label">Detected URL:</span>
+                <span class="media-url-value" id="previewUrlText"></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Download Options Area -->
+          <div class="options-card" aria-labelledby="optionsHeading">
+            <div class="options-header">
+              <div>
+                <h3 id="optionsHeading">Download Options</h3>
+                <p>Select a preview format below (demo UI only — no file download is triggered).</p>
+              </div>
+              <span class="options-chip">Demo Mode</span>
+            </div>
+
+            <div class="options-list" id="downloadOptionsList">
+              <!-- Populated dynamically by js/app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frequently Asked Questions Section -->
+    <section class="faq-section" id="faq" aria-labelledby="faqHeading">
+      <div class="container faq-container">
+        <div class="section-heading">
+          <h2 id="faqHeading">Frequently Asked Questions</h2>
+          <p>Quick answers about how the MediaSave frontend interface works.</p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-1" id="faq-btn-1">
+              <span>Does MediaSave actually download videos?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-btn-1" hidden>
+              <p>
+                No. This version of MediaSave is a <strong>frontend-only prototype</strong>. It validates links, detects supported platforms, plays a loading animation, and displays a demo preview with sample format options. It does not perform fake downloads or scrape external platforms.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-2" id="faq-btn-2">
+              <span>Which platforms does the URL detector recognize?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-btn-2" hidden>
+              <p>
+                MediaSave automatically detects links from <strong>YouTube</strong> (including <code>youtu.be</code> and Shorts), <strong>Instagram</strong> (posts, reels, and TV links), and <strong>Facebook</strong> (videos, watch links, and <code>fb.watch</code>). Invalid or unsupported links display a clear, helpful message.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-3" id="faq-btn-3">
+              <span>Why isn’t the Paste Link button working on my browser?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-btn-3" hidden>
+              <p>
+                Modern browsers require permission (and usually HTTPS or localhost) to read your clipboard automatically. If permission is denied, MediaSave focuses the input box and prompts you to paste manually with <strong>Ctrl+V</strong> (or long-press on mobile).
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-4" id="faq-btn-4">
+              <span>Does MediaSave respect DRM and platform rules?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-btn-4" hidden>
+              <p>
+                Yes. MediaSave does not bypass DRM, paywalls, login requirements, or platform restrictions, and it does not use unauthorized scraping. All links stay purely inside your browser during this demo.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-5" id="faq-btn-5">
+              <span>Is MediaSave mobile-friendly?</span>
+              <span class="faq-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-btn-5" hidden>
+              <p>
+                Absolutely. MediaSave is built with a mobile-first responsive CSS layout so buttons, inputs, preview cards, and FAQ items adapt smoothly to phones, tablets, and desktop screens.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#top" class="brand" aria-label="MediaSave Home">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3.5V14.5M12 14.5L7.5 10M12 14.5L16.5 10"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M5 17.5C5 18.8807 6.11929 20 7.5 20H16.5C17.8807 20 19 18.8807 19 17.5"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-name">Media<span>Save</span></span>
+        </a>
+        <p class="footer-tagline">
+          A clean, modern frontend showcase for media link detection and previewing.
+        </p>
+      </div>
+
+      <div class="footer-links" aria-label="Footer navigation">
+        <button type="button" class="footer-link" data-open-modal="aboutModal">About</button>
+        <button type="button" class="footer-link" data-open-modal="contactModal">Contact</button>
+        <button type="button" class="footer-link" data-open-modal="privacyModal">Privacy Policy</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>&copy; <span id="currentYear">2026</span> MediaSave. Frontend demo prototype.</p>
+        <p>No unauthorized scraping or fake downloads.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Demo Notice Toast -->
+  <div class="toast" id="demoToast" role="status" aria-live="polite" hidden>
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastMessage"></span>
+    <button type="button" class="toast-close" id="toastClose" aria-label="Close notification">&times;</button>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="aboutModalTitle">About MediaSave</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close About dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>MediaSave</strong> is a clean, mobile-first frontend interface designed to demonstrate how an all-in-one media link tool can look and feel.
+        </p>
+        <p>
+          It focuses on usability, clear visual feedback, platform detection (YouTube, Instagram, and Facebook), and transparent user messaging — without bypassing DRM, using unauthorized scraping, or faking file downloads.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div class="modal-backdrop" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="contactModalTitle">Contact Us</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close Contact dialog">&times;</button>
+      </div>
+      <form class="modal-body contact-form" id="contactForm" novalidate>
+        <p class="modal-intro">Have feedback on the MediaSave UI? Send a demo message below (stays in your browser).</p>
+
+        <div class="form-field">
+          <label for="contactName">Name</label>
+          <input type="text" id="contactName" placeholder="Your name" required />
+        </div>
+
+        <div class="form-field">
+          <label for="contactEmail">Email</label>
+          <input type="email" id="contactEmail" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-field">
+          <label for="contactMessage">Message</label>
+          <textarea id="contactMessage" rows="3" placeholder="Tell us what you think..." required></textarea>
+        </div>
+
+        <p class="form-feedback" id="contactFeedback" hidden></p>
+
+        <div class="modal-footer modal-footer-flush">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Send Demo Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="privacyModalTitle">Privacy Policy</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close Privacy Policy dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>Client-Side Only:</strong> MediaSave runs entirely inside your web browser. URLs you paste or type are checked locally using JavaScript and are never sent to any external server.
+        </p>
+        <p>
+          <strong>Clipboard Access:</strong> Clipboard contents are only read when you explicitly click the <em>Paste Link</em> button and grant permission in your browser.
+        </p>
+        <p>
+          <strong>No Tracking or Scraping:</strong> This frontend prototype does not use cookies, analytics trackers, or unauthorized third-party scraping.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
