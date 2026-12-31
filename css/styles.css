@@ -454,6 +454,15 @@ section[id] {
   background: hsl(214, 89%, 52%);
 }
 
+.detected-badge[data-platform='direct'] {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.detected-badge[data-platform='direct'] .detected-dot {
+  background: hsl(156, 70%, 38%);
+}
+
 .clear-btn {
   flex-shrink: 0;
   width: 30px;
@@ -1067,10 +1076,63 @@ section[id] {
   white-space: nowrap;
 }
 
+.options-chip.is-direct {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
 .options-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.option-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option-btn-primary {
+  background: var(--blue-600);
+  color: var(--white);
+  border-color: var(--blue-600);
+}
+
+.option-btn-primary:hover {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+  color: var(--white);
+}
+
+.option-btn-highlight {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.option-btn-highlight:hover {
+  background: hsl(156, 62%, 34%);
+  border-color: hsl(156, 62%, 34%);
+  color: var(--white);
+}
+
+.mobile-save-note {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--blue-50);
+  border: 1px solid var(--blue-100);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--blue-900);
+}
+
+.mobile-save-note.is-cors {
+  background: hsl(38, 92%, 95%);
+  border-color: hsl(38, 76%, 80%);
+  color: hsl(32, 74%, 26%);
 }
 
 .option-row {

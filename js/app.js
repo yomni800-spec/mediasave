@@ -55,6 +55,8 @@
   const previewAuthor = document.getElementById('previewAuthor');
   const previewNote = document.getElementById('previewNote');
   const previewUrlText = document.getElementById('previewUrlText');
+  const optionsSubtitle = document.getElementById('optionsSubtitle');
+  const optionsChip = document.getElementById('optionsChip');
   const downloadOptionsList = document.getElementById('downloadOptionsList');
 
   const faqButtons = document.querySelectorAll('.faq-question');
@@ -229,12 +231,23 @@
       detectedBadge.dataset.platform = 'direct';
       detectedPlatformText.textContent = directMedia.label;
       detectedBadge.hidden = false;
+
+      const directBtn = document.querySelector('.platform-item[data-sample="direct"]');
+      if (directBtn) directBtn.classList.add('is-active');
       return { type: 'direct', directMedia };
     }
 
     detectedBadge.hidden = true;
     detectedBadge.removeAttribute('data-platform');
     return null;
+  }
+
+  // --- Helper: Human-readable file size ---
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
   // --- Helper: Toggle Loading State on Fetch Button ---
@@ -247,12 +260,12 @@
   }
 
   // --- Helper: Real Download for Direct Public Media URLs ---
-  async function downloadDirectFile(url, fileName, buttonEl) {
+  async function downloadDirectFile(url, fileName, buttonEl, openLinkEl, saveNoteEl) {
     const labelSpan = buttonEl.querySelector('span');
     const originalText = labelSpan ? labelSpan.textContent : 'Download File';
 
     buttonEl.disabled = true;
-    if (labelSpan) labelSpan.textContent = 'Downloading...';
+    if (labelSpan) labelSpan.textContent = 'Saving...';
 
     try {
       const response = await fetch(url);
@@ -261,6 +274,7 @@
       }
 
       const blob = await response.blob();
+      const sizeText = formatFileSize(blob.size);
       const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
@@ -269,13 +283,30 @@
       link.click();
       link.remove();
 
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-      showToast(`Download started: ${fileName}`);
-    } catch {
-      // Remote server blocked CORS fetch — open the direct file link cleanly
-      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
       showToast(
-        `Opened ${fileName} in a new tab because the remote server restricts direct browser fetch. Use Save As (Ctrl+S) there.`
+        sizeText
+          ? `Download started: ${fileName} (${sizeText}). Check File Manager → Downloads.`
+          : `Download started: ${fileName}. Check File Manager → Downloads.`
+      );
+      if (saveNoteEl) {
+        saveNoteEl.classList.remove('is-cors');
+        saveNoteEl.innerHTML =
+          '<strong>Download started!</strong> Open your phone’s <strong>File Manager → Downloads</strong> folder to find the saved file.';
+      }
+    } catch {
+      // Avoid mobile popup blockers: highlight the real tap-to-open anchor instead
+      if (openLinkEl) {
+        openLinkEl.classList.add('option-btn-highlight');
+        openLinkEl.focus();
+      }
+      if (saveNoteEl) {
+        saveNoteEl.classList.add('is-cors');
+        saveNoteEl.innerHTML =
+          '<strong>Direct auto-save was blocked by the file server.</strong> Tap <strong>Open Direct Link</strong> above, then long-press the media (or tap Chrome <strong>⋮ → Download</strong>) to save it into <strong>Downloads</strong>.';
+      }
+      showToast(
+        `Server blocked auto-download for ${fileName}. Tap "Open Direct Link" and save it from Chrome.`
       );
     } finally {
       buttonEl.disabled = false;
@@ -294,13 +325,21 @@
     previewTag.textContent = 'Direct File';
     previewTag.classList.add('is-direct');
 
+    const handleMediaError = () => {
+      previewNote.textContent =
+        'Could not load an inline preview for this URL (it may be broken, private, or block embedding). You can still try Open Direct Link below.';
+    };
+
     if (directMedia.kind === 'video') {
+      previewVideo.onerror = handleMediaError;
       previewVideo.src = parsedUrl.href;
       previewVideo.hidden = false;
     } else if (directMedia.kind === 'audio') {
+      previewAudio.onerror = handleMediaError;
       previewAudio.src = parsedUrl.href;
       previewAudioWrap.hidden = false;
     } else {
+      previewThumbnail.onerror = handleMediaError;
       previewThumbnail.src = parsedUrl.href;
       previewThumbnail.alt = `Preview of ${fileName}`;
       previewThumbnail.hidden = false;
@@ -313,8 +352,17 @@
     previewTitle.textContent = fileName;
     previewAuthor.textContent = `${directMedia.ext} public media file`;
     previewNote.textContent =
-      'Real direct-file mode: MediaSave loads your public file URL directly in the browser without scraping or bypassing restrictions.';
+      'Real direct-file mode: MediaSave loads your public file URL straight in the browser with no scraping or bypass.';
     previewUrlText.textContent = parsedUrl.href;
+
+    if (optionsSubtitle) {
+      optionsSubtitle.textContent =
+        'Tap Download File to save straight into your device’s File Manager → Downloads folder.';
+    }
+    if (optionsChip) {
+      optionsChip.textContent = 'Direct File Ready';
+      optionsChip.classList.add('is-direct');
+    }
 
     downloadOptionsList.innerHTML = '';
 
@@ -342,9 +390,13 @@
     meta.appendChild(badge);
     meta.appendChild(info);
 
+    const actions = document.createElement('div');
+    actions.className = 'option-actions';
+
     const downloadBtn = document.createElement('button');
     downloadBtn.type = 'button';
-    downloadBtn.className = 'option-btn';
+    downloadBtn.className = 'option-btn option-btn-primary';
+    downloadBtn.id = 'directDownloadBtn';
     downloadBtn.innerHTML = `
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 4V15M12 15L7.5 10.5M12 15L16.5 10.5M5 19H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -352,13 +404,35 @@
       <span>Download File</span>
     `;
 
+    const openLink = document.createElement('a');
+    openLink.className = 'option-btn';
+    openLink.id = 'openDirectLinkBtn';
+    openLink.href = parsedUrl.href;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener noreferrer';
+    openLink.download = fileName;
+    openLink.innerHTML = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M14 4H20V10M20 4L10 14M18 14V18C18 19.1046 17.1046 20 16 20H6C4.89543 20 4 19.1046 4 18V8C4 6.89543 4.89543 6 6 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Open Direct Link</span>
+    `;
+
+    const saveNote = document.createElement('p');
+    saveNote.className = 'mobile-save-note';
+    saveNote.innerHTML =
+      '<strong>Mobile tip:</strong> After tapping <strong>Download File</strong>, check <strong>File Manager → Downloads</strong>. If the remote server blocks auto-download, tap <strong>Open Direct Link</strong> and use long-press or Chrome <strong>⋮ → Download</strong>.';
+
     downloadBtn.addEventListener('click', () => {
-      downloadDirectFile(parsedUrl.href, fileName, downloadBtn);
+      downloadDirectFile(parsedUrl.href, fileName, downloadBtn, openLink, saveNote);
     });
 
+    actions.appendChild(downloadBtn);
+    actions.appendChild(openLink);
     row.appendChild(meta);
-    row.appendChild(downloadBtn);
+    row.appendChild(actions);
     downloadOptionsList.appendChild(row);
+    downloadOptionsList.appendChild(saveNote);
 
     emptyState.hidden = true;
     loadingState.hidden = true;
@@ -370,6 +444,7 @@
     resetLivePlayers();
     const demo = platform.demo;
 
+    previewThumbnail.onerror = null;
     previewThumbnail.src = demo.thumbnail;
     previewThumbnail.alt = `${platform.name} demo preview thumbnail`;
     previewDuration.textContent = demo.duration;
@@ -383,6 +458,15 @@
     previewNote.textContent =
       'This is a frontend-only demo preview. No third-party media is scraped, bypassed, or downloaded.';
     previewUrlText.textContent = parsedUrl.href;
+
+    if (optionsSubtitle) {
+      optionsSubtitle.textContent =
+        'Select a preview format below (demo UI only — no file download is triggered).';
+    }
+    if (optionsChip) {
+      optionsChip.textContent = 'Demo Mode';
+      optionsChip.classList.remove('is-direct');
+    }
 
     // Build download option rows safely via DOM APIs
     downloadOptionsList.innerHTML = '';
@@ -518,10 +602,23 @@
     }
   });
 
-  // --- Event: Clickable Platform Icons (Load Demo URL) ---
+  // --- Event: Clickable Platform Icons (Load Demo / Direct Sample URL) ---
   platformButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.sample;
+
+      if (key === 'direct') {
+        const directUrl = new URL(config.directSamplePath, window.location.href).href;
+        mediaUrlInput.value = directUrl;
+        updateLiveDetection();
+        showStatus(
+          'success',
+          'Loaded a real sample direct image file. Tap "Fetch Media" to preview and save it to your Downloads folder.'
+        );
+        mediaUrlInput.focus();
+        return;
+      }
+
       const platform = config.platforms[key];
       if (!platform) return;
 

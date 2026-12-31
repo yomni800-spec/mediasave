@@ -79,6 +79,12 @@ window.MEDIASAVE_CONFIG = {
   },
 
   /**
+   * Same-origin direct file used by the "Direct File" quick button so users
+   * can test real preview + Download File saving into Downloads immediately.
+   */
+  directSamplePath: 'assets/youtube-preview.jpg',
+
+  /**
    * Loading delay (in milliseconds) to demonstrate the loading state animation.
    */
   demoLoadDelayMs: 1150

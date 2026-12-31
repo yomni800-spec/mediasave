@@ -90,7 +90,7 @@
       <div class="container hero-inner">
         <h1 id="heroHeading" class="hero-title">Download Your Media</h1>
         <p class="hero-subtitle">
-          Paste a link from YouTube, Instagram, or Facebook to detect the platform and inspect a clean demo preview.
+          Paste a direct media link (<code>.mp4</code>, <code>.mp3</code>, <code>.jpg</code>, <code>.png</code>) to preview and save to your Downloads folder — or try YouTube, Instagram &amp; Facebook in demo mode.
         </p>
 
         <!-- Main URL Input Card -->
@@ -112,7 +112,7 @@
               type="url"
               id="mediaUrlInput"
               class="url-input"
-              placeholder="Paste a YouTube, Instagram, or Facebook link..."
+              placeholder="Paste a direct .mp4/.mp3/.jpg or social link..."
               autocomplete="off"
               inputmode="url"
               spellcheck="false"
@@ -307,9 +307,9 @@
             <div class="options-header">
               <div>
                 <h3 id="optionsHeading">Download Options</h3>
-                <p>Select a preview format below (demo UI only — no file download is triggered).</p>
+                <p id="optionsSubtitle">Select a preview format below (demo UI only — no file download is triggered).</p>
               </div>
-              <span class="options-chip">Demo Mode</span>
+              <span class="options-chip" id="optionsChip">Demo Mode</span>
             </div>
 
             <div class="options-list" id="downloadOptionsList">
@@ -325,18 +325,18 @@
       <div class="container faq-container">
         <div class="section-heading">
           <h2 id="faqHeading">Frequently Asked Questions</h2>
-          <p>Quick answers about how the MediaSave frontend interface works.</p>
+          <p>Quick answers about how MediaSave saves direct files and previews links.</p>
         </div>
 
         <div class="faq-list" id="faqList">
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-1" id="faq-btn-1">
-              <span>Does MediaSave actually download videos?</span>
+              <span>Will downloaded files appear in my phone's File Manager?</span>
               <span class="faq-chevron" aria-hidden="true"></span>
             </button>
             <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-btn-1" hidden>
               <p>
-                No. This version of MediaSave is a <strong>frontend-only prototype</strong>. It validates links, detects supported platforms, plays a loading animation, and displays a demo preview with sample format options. It does not perform fake downloads or scrape external platforms.
+                Yes — for <strong>direct public media links</strong> (like <code>.mp4</code>, <code>.mp3</code>, <code>.webm</code>, <code>.jpg</code>, or <code>.png</code>). Tap <strong>Download File</strong> and your browser saves it straight into <strong>File Manager → Downloads</strong>. If a remote server blocks direct fetching, tap <strong>Open Direct Link</strong> and use long-press or Chrome's <strong>⋮ → Download</strong>. <strong>YouTube, Instagram, and Facebook</strong> links remain demo previews only (no scraping or bypass).
               </p>
             </div>
           </div>
