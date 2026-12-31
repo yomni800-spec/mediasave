@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MediaSave — Clean All-in-One Media Downloader Interface</title>
+  <title>MediaSave — Direct Media Preview &amp; Downloader</title>
   <meta
     name="description"
-    content="MediaSave is a modern, mobile-first frontend interface for previewing media links from YouTube, Instagram, and Facebook with instant platform detection."
+    content="MediaSave is a clean, mobile-first browser tool for previewing and downloading direct public media links (.mp4, .webm, .mp3, .wav, .jpg, .png) straight to your Downloads folder."
   />
   <link
     rel="icon"
@@ -51,7 +51,7 @@
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="#downloader" class="nav-link">Home</a>
-        <a href="#preview-section" class="nav-link">Preview</a>
+        <a href="#preview-section" class="nav-link">Download</a>
         <a href="#faq" class="nav-link">FAQ</a>
         <button type="button" class="nav-link nav-btn" data-open-modal="aboutModal">About</button>
         <button type="button" class="nav-link nav-btn" data-open-modal="contactModal">Contact</button>
@@ -75,7 +75,7 @@
     <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
       <div class="container mobile-nav-inner">
         <a href="#downloader" class="mobile-nav-link">Home</a>
-        <a href="#preview-section" class="mobile-nav-link">Preview</a>
+        <a href="#preview-section" class="mobile-nav-link">Download</a>
         <a href="#faq" class="mobile-nav-link">FAQ</a>
         <button type="button" class="mobile-nav-link mobile-nav-btn" data-open-modal="aboutModal">About</button>
         <button type="button" class="mobile-nav-link mobile-nav-btn" data-open-modal="contactModal">Contact</button>
@@ -90,7 +90,7 @@
       <div class="container hero-inner">
         <h1 id="heroHeading" class="hero-title">Download Your Media</h1>
         <p class="hero-subtitle">
-          Paste a direct media link (<code>.mp4</code>, <code>.mp3</code>, <code>.jpg</code>, <code>.png</code>) to preview and save to your Downloads folder — or try YouTube, Instagram &amp; Facebook in demo mode.
+          Paste any direct public media file link (<code>.mp4</code>, <code>.webm</code>, <code>.mp3</code>, <code>.wav</code>, <code>.jpg</code>, <code>.png</code>) to preview it live and save it straight to your Downloads folder.
         </p>
 
         <!-- Main URL Input Card -->
@@ -107,12 +107,12 @@
               </svg>
             </span>
 
-            <label for="mediaUrlInput" class="sr-only">Paste video or media URL</label>
+            <label for="mediaUrlInput" class="sr-only">Paste direct media file URL</label>
             <input
               type="url"
               id="mediaUrlInput"
               class="url-input"
-              placeholder="Paste a direct .mp4/.mp3/.jpg or social link..."
+              placeholder="Paste a direct .mp4, .mp3, .jpg, or .png link..."
               autocomplete="off"
               inputmode="url"
               spellcheck="false"
@@ -172,59 +172,45 @@
           <span id="statusText"></span>
         </div>
 
-        <!-- Supported Platforms (Clickable to try direct file or demo URLs) -->
-        <div class="platforms-block" aria-label="Supported platforms and direct files">
-          <p class="platforms-label">Tap <strong>Direct File</strong> for a real download, or a platform icon for demo mode:</p>
+        <!-- Supported Direct Formats & Sample File -->
+        <div class="platforms-block" aria-label="Supported direct file formats">
+          <p class="platforms-label">Supported direct file formats — or tap <strong>Try Sample File</strong> to test a real download:</p>
           <div class="platform-list">
-            <button type="button" class="platform-item platform-item-direct" data-sample="direct" id="platformDirect">
+            <button type="button" class="platform-item platform-item-direct" id="sampleFileBtn">
               <span class="platform-icon platform-direct" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 3.5V14.5M12 14.5L7.5 10M12 14.5L16.5 10" />
                   <path d="M5 17.5C5 18.88 6.12 20 7.5 20H16.5C17.88 20 19 18.88 19 17.5" />
                 </svg>
               </span>
-              <span class="platform-name">Direct File</span>
+              <span class="platform-name">Try Sample File</span>
             </button>
 
-            <button type="button" class="platform-item" data-sample="youtube" id="platformYoutube">
-              <span class="platform-icon platform-youtube" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z" />
-                </svg>
-              </span>
-              <span class="platform-name">YouTube</span>
-            </button>
+            <span class="format-chip">
+              <span class="format-chip-dot is-video" aria-hidden="true"></span>
+              <span>MP4 · WebM · MOV</span>
+            </span>
 
-            <button type="button" class="platform-item" data-sample="instagram" id="platformInstagram">
-              <span class="platform-icon platform-instagram" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-                  <circle cx="12" cy="12" r="4.25" />
-                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-              </span>
-              <span class="platform-name">Instagram</span>
-            </button>
+            <span class="format-chip">
+              <span class="format-chip-dot is-audio" aria-hidden="true"></span>
+              <span>MP3 · WAV · M4A</span>
+            </span>
 
-            <button type="button" class="platform-item" data-sample="facebook" id="platformFacebook">
-              <span class="platform-icon platform-facebook" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M13.5 22v-8.2h2.76l.41-3.2H13.5V8.56c0-.93.26-1.56 1.59-1.56h1.7V4.14A22.7 22.7 0 0 0 14.3 4c-2.46 0-4.15 1.5-4.15 4.26v2.34H7.37v3.2h2.78V22h3.35Z" />
-                </svg>
-              </span>
-              <span class="platform-name">Facebook</span>
-            </button>
+            <span class="format-chip">
+              <span class="format-chip-dot is-image" aria-hidden="true"></span>
+              <span>JPG · PNG · WebP</span>
+            </span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Video Preview & Download Options Section -->
+    <!-- Live Preview & Download Section -->
     <section class="preview-section" id="preview-section" aria-labelledby="previewHeading">
       <div class="container">
         <div class="section-heading">
-          <h2 id="previewHeading">Media Preview &amp; Options</h2>
-          <p>Direct public file links preview &amp; download right to your device. Social platform links display a demo preview only.</p>
+          <h2 id="previewHeading">Media Preview &amp; Download</h2>
+          <p>Preview your direct media link live and save the original file straight to your device.</p>
         </div>
 
         <!-- Idle Empty State -->
@@ -235,9 +221,9 @@
               <path d="M10 9.5L15 12L10 14.5V9.5Z" fill="currentColor" />
             </svg>
           </div>
-          <h3>Ready to preview a link</h3>
+          <h3>Ready to fetch your file</h3>
           <p>
-            Paste a direct <code>.mp4</code>, <code>.mp3</code>, <code>.jpg</code>, or <code>.png</code> link above and tap <strong>Fetch Media</strong> to save it to your <strong>Downloads</strong> folder, or tap <strong>Direct File</strong> to test right away.
+            Paste a direct public <code>.mp4</code>, <code>.mp3</code>, <code>.jpg</code>, or <code>.png</code> URL above and tap <strong>Fetch Media</strong>, or tap <strong>Try Sample File</strong> to test saving to your <strong>Downloads</strong> folder right now.
           </p>
         </div>
 
@@ -246,8 +232,8 @@
           <div class="loading-header">
             <span class="loading-ring" aria-hidden="true"></span>
             <div>
-              <p class="loading-title">Analyzing link &amp; preparing demo preview…</p>
-              <p class="loading-subtitle" id="loadingSubtitle">Checking URL structure and platform</p>
+              <p class="loading-title">Preparing your media preview…</p>
+              <p class="loading-subtitle" id="loadingSubtitle">Checking URL and loading file</p>
             </div>
           </div>
 
@@ -259,23 +245,21 @@
               <div class="skeleton-box skeleton-line medium"></div>
               <div class="skeleton-options">
                 <div class="skeleton-box skeleton-row"></div>
-                <div class="skeleton-box skeleton-row"></div>
-                <div class="skeleton-box skeleton-row"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Loaded Demo Preview & Download Options State -->
+        <!-- Loaded Real Direct Media Preview & Download State -->
         <div class="preview-result" id="resultState" hidden aria-live="polite">
-          <!-- Video Preview Area -->
+          <!-- Media Preview Card -->
           <article class="preview-card media-preview-card">
             <div class="media-thumb-wrap">
               <img
                 id="previewThumbnail"
-                src="assets/youtube-preview.jpg"
-                alt="Demo video preview thumbnail"
+                alt="Direct image preview"
                 class="media-thumb"
+                hidden
               />
               <video
                 id="previewVideo"
@@ -289,37 +273,34 @@
                 <span class="audio-wave-label">Audio Preview</span>
                 <audio id="previewAudio" class="media-live-audio" controls preload="metadata"></audio>
               </div>
-              <span class="media-duration" id="previewDuration">04:18</span>
-              <span class="media-demo-tag" id="previewTag">Demo Preview</span>
+              <span class="media-demo-tag is-direct" id="previewTag">Direct File</span>
             </div>
 
             <div class="media-info">
               <div class="media-meta-top">
-                <span class="source-pill" id="previewPlatformPill">YouTube</span>
-                <span class="media-host" id="previewHost">youtube.com</span>
+                <span class="source-pill" id="previewPlatformPill" data-platform="direct">Direct File</span>
+                <span class="media-host" id="previewHost"></span>
               </div>
 
-              <h3 class="media-title" id="previewTitle">Sample Video Title</h3>
-              <p class="media-author" id="previewAuthor">Creator Name</p>
-              <p class="media-note" id="previewNote">
-                This is a frontend-only demo preview. No third-party media is scraped, bypassed, or downloaded.
-              </p>
+              <h3 class="media-title" id="previewTitle"></h3>
+              <p class="media-author" id="previewAuthor"></p>
+              <p class="media-note" id="previewNote"></p>
 
               <div class="media-url-display">
-                <span class="media-url-label">Detected URL:</span>
+                <span class="media-url-label">File URL:</span>
                 <span class="media-url-value" id="previewUrlText"></span>
               </div>
             </div>
           </article>
 
-          <!-- Download Options Area -->
+          <!-- Download Action Area -->
           <div class="options-card" aria-labelledby="optionsHeading">
             <div class="options-header">
               <div>
-                <h3 id="optionsHeading">Download Options</h3>
-                <p id="optionsSubtitle">Select a preview format below (demo UI only — no file download is triggered).</p>
+                <h3 id="optionsHeading">Download File</h3>
+                <p id="optionsSubtitle">Tap Download File to save straight into your device’s File Manager → Downloads folder.</p>
               </div>
-              <span class="options-chip" id="optionsChip">Demo Mode</span>
+              <span class="options-chip is-direct" id="optionsChip">Ready to Save</span>
             </div>
 
             <div class="options-list" id="downloadOptionsList">
@@ -335,7 +316,7 @@
       <div class="container faq-container">
         <div class="section-heading">
           <h2 id="faqHeading">Frequently Asked Questions</h2>
-          <p>Quick answers about how MediaSave saves direct files and previews links.</p>
+          <p>Quick answers about saving direct media files with MediaSave.</p>
         </div>
 
         <div class="faq-list" id="faqList">
@@ -346,55 +327,55 @@
             </button>
             <div class="faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-btn-1" hidden>
               <p>
-                Yes — for <strong>direct public media links</strong> (like <code>.mp4</code>, <code>.mp3</code>, <code>.webm</code>, <code>.jpg</code>, or <code>.png</code>). Tap <strong>Download File</strong> and your browser saves it straight into <strong>File Manager → Downloads</strong>. If a remote server blocks direct fetching, tap <strong>Open Direct Link</strong> and use long-press or Chrome's <strong>⋮ → Download</strong>. <strong>YouTube, Instagram, and Facebook</strong> links remain demo previews only (no scraping or bypass).
+                Yes. Tap <strong>Download File</strong> on any direct public link (<code>.mp4</code>, <code>.webm</code>, <code>.mp3</code>, <code>.wav</code>, <code>.jpg</code>, <code>.png</code>) and your browser saves the original file into <strong>File Manager → Downloads</strong>. If a remote server blocks auto-download, tap <strong>Open Direct Link</strong> and use long-press or Chrome’s <strong>⋮ → Download</strong>.
               </p>
             </div>
           </div>
 
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-2" id="faq-btn-2">
-              <span>Which platforms does the URL detector recognize?</span>
+              <span>Which links are supported?</span>
               <span class="faq-chevron" aria-hidden="true"></span>
             </button>
             <div class="faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-btn-2" hidden>
               <p>
-                MediaSave automatically detects links from <strong>YouTube</strong> (including <code>youtu.be</code> and Shorts), <strong>Instagram</strong> (posts, reels, and TV links), and <strong>Facebook</strong> (videos, watch links, and <code>fb.watch</code>). Invalid or unsupported links display a clear, helpful message.
+                MediaSave supports direct public file URLs ending in <strong>Video</strong> (<code>.mp4</code>, <code>.webm</code>, <code>.ogg</code>, <code>.mov</code>), <strong>Audio</strong> (<code>.mp3</code>, <code>.wav</code>, <code>.m4a</code>, <code>.aac</code>), and <strong>Image</strong> (<code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.webp</code>, <code>.gif</code>).
               </p>
             </div>
           </div>
 
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-3" id="faq-btn-3">
-              <span>Why isn’t the Paste Link button working on my browser?</span>
+              <span>Why don't YouTube, Instagram, or Facebook links download?</span>
               <span class="faq-chevron" aria-hidden="true"></span>
             </button>
             <div class="faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-btn-3" hidden>
               <p>
-                Modern browsers require permission (and usually HTTPS or localhost) to read your clipboard automatically. If permission is denied, MediaSave focuses the input box and prompts you to paste manually with <strong>Ctrl+V</strong> (or long-press on mobile).
+                Those pages do not expose direct downloadable file URLs to browsers without an authorized official API/backend. MediaSave does not scrape platforms or bypass DRM and platform restrictions.
               </p>
             </div>
           </div>
 
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-4" id="faq-btn-4">
-              <span>Does MediaSave respect DRM and platform rules?</span>
+              <span>Why isn’t the Paste Link button working on my browser?</span>
               <span class="faq-chevron" aria-hidden="true"></span>
             </button>
             <div class="faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-btn-4" hidden>
               <p>
-                Yes. MediaSave does not bypass DRM, paywalls, login requirements, or platform restrictions, and it does not use unauthorized scraping. All links stay purely inside your browser during this demo.
+                Modern browsers require permission (and HTTPS) to read your clipboard automatically. If permission is denied, MediaSave focuses the input box so you can paste manually with <strong>Ctrl+V</strong> or long-press on mobile.
               </p>
             </div>
           </div>
 
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-5" id="faq-btn-5">
-              <span>Is MediaSave mobile-friendly?</span>
+              <span>Is MediaSave private and mobile-friendly?</span>
               <span class="faq-chevron" aria-hidden="true"></span>
             </button>
             <div class="faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-btn-5" hidden>
               <p>
-                Absolutely. MediaSave is built with a mobile-first responsive CSS layout so buttons, inputs, preview cards, and FAQ items adapt smoothly to phones, tablets, and desktop screens.
+                Yes. Everything runs locally in your browser — your pasted links are never sent to any MediaSave server, and the layout adapts smoothly to phones, tablets, and desktops.
               </p>
             </div>
           </div>
@@ -428,7 +409,7 @@
           <span class="brand-name">Media<span>Save</span></span>
         </a>
         <p class="footer-tagline">
-          A clean, modern frontend showcase for media link detection and previewing.
+          A clean, mobile-first tool for previewing and saving direct public media files.
         </p>
       </div>
 
@@ -440,14 +421,14 @@
     </div>
     <div class="footer-bottom">
       <div class="container footer-bottom-inner">
-        <p>&copy; <span id="currentYear">2026</span> MediaSave. Frontend demo prototype.</p>
-        <p>No unauthorized scraping or fake downloads.</p>
+        <p>&copy; <span id="currentYear">2026</span> MediaSave.</p>
+        <p>Direct public files only · No scraping or DRM bypass.</p>
       </div>
     </div>
   </footer>
 
-  <!-- Demo Notice Toast -->
-  <div class="toast" id="demoToast" role="status" aria-live="polite" hidden>
+  <!-- Toast Notification -->
+  <div class="toast" id="appToast" role="status" aria-live="polite" hidden>
     <span class="toast-dot" aria-hidden="true"></span>
     <span id="toastMessage"></span>
     <button type="button" class="toast-close" id="toastClose" aria-label="Close notification">&times;</button>
@@ -462,10 +443,10 @@
       </div>
       <div class="modal-body">
         <p>
-          <strong>MediaSave</strong> is a clean, mobile-first frontend interface designed to demonstrate how an all-in-one media link tool can look and feel.
+          <strong>MediaSave</strong> is a clean, mobile-first web tool for previewing and downloading direct public media file links (video, audio, and images) right inside your browser.
         </p>
         <p>
-          It focuses on usability, clear visual feedback, platform detection (YouTube, Instagram, and Facebook), and transparent user messaging — without bypassing DRM, using unauthorized scraping, or faking file downloads.
+          It respects platform rules and DRM — it never uses unauthorized scraping or fakes downloads.
         </p>
       </div>
       <div class="modal-footer">
@@ -482,7 +463,7 @@
         <button type="button" class="modal-close" data-close-modal aria-label="Close Contact dialog">&times;</button>
       </div>
       <form class="modal-body contact-form" id="contactForm" novalidate>
-        <p class="modal-intro">Have feedback on the MediaSave UI? Send a demo message below (stays in your browser).</p>
+        <p class="modal-intro">Have feedback or suggestions? Fill out the form below (note: no email backend is connected yet).</p>
 
         <div class="form-field">
           <label for="contactName">Name</label>
@@ -503,7 +484,7 @@
 
         <div class="modal-footer modal-footer-flush">
           <button type="button" class="btn btn-secondary btn-sm" data-close-modal>Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm">Send Demo Message</button>
+          <button type="submit" class="btn btn-primary btn-sm">Send Message</button>
         </div>
       </form>
     </div>
@@ -518,13 +499,13 @@
       </div>
       <div class="modal-body">
         <p>
-          <strong>Client-Side Only:</strong> MediaSave runs entirely inside your web browser. URLs you paste or type are checked locally using JavaScript and are never sent to any external server.
+          <strong>Client-Side Only:</strong> MediaSave runs entirely inside your browser. Links you paste are validated locally and fetched straight from their original URL.
         </p>
         <p>
-          <strong>Clipboard Access:</strong> Clipboard contents are only read when you explicitly click the <em>Paste Link</em> button and grant permission in your browser.
+          <strong>Clipboard Access:</strong> Clipboard contents are only read when you tap the <em>Paste Link</em> button and allow permission.
         </p>
         <p>
-          <strong>No Tracking or Scraping:</strong> This frontend prototype does not use cookies, analytics trackers, or unauthorized third-party scraping.
+          <strong>No Tracking or Scraping:</strong> MediaSave does not use cookies, analytics trackers, or unauthorized scraping.
         </p>
       </div>
       <div class="modal-footer">

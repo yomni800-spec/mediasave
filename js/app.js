@@ -1,14 +1,14 @@
 /**
- * MediaSave — Interactive Frontend Logic
- * --------------------------------------
+ * MediaSave — Direct Public Media Frontend Logic
+ * ----------------------------------------------
  * Handles:
  *  1. Mobile navigation menu
  *  2. Clipboard "Paste Link" button (with manual fallback)
- *  3. Real-time URL validation & platform detection
- *  4. Loading animation & demo preview rendering
- *  5. Honest demo-mode download option notice (toast)
- *  6. FAQ accordion
- *  7. About, Contact & Privacy Policy modals
+ *  3. Real-time URL validation & direct file detection
+ *  4. Honest error messages for restricted social pages & invalid links
+ *  5. Live Video / Audio / Image preview
+ *  6. Real browser blob download to Downloads (with Open Direct Link fallback)
+ *  7. FAQ accordion & About / Contact / Privacy Policy modals
  */
 
 (() => {
@@ -36,7 +36,7 @@
   const statusIcon = document.getElementById('statusIcon');
   const statusText = document.getElementById('statusText');
 
-  const platformButtons = document.querySelectorAll('.platform-item');
+  const sampleFileBtn = document.getElementById('sampleFileBtn');
 
   const emptyState = document.getElementById('emptyState');
   const loadingState = document.getElementById('loadingState');
@@ -47,21 +47,17 @@
   const previewVideo = document.getElementById('previewVideo');
   const previewAudioWrap = document.getElementById('previewAudioWrap');
   const previewAudio = document.getElementById('previewAudio');
-  const previewTag = document.getElementById('previewTag');
-  const previewDuration = document.getElementById('previewDuration');
   const previewPlatformPill = document.getElementById('previewPlatformPill');
   const previewHost = document.getElementById('previewHost');
   const previewTitle = document.getElementById('previewTitle');
   const previewAuthor = document.getElementById('previewAuthor');
   const previewNote = document.getElementById('previewNote');
   const previewUrlText = document.getElementById('previewUrlText');
-  const optionsSubtitle = document.getElementById('optionsSubtitle');
-  const optionsChip = document.getElementById('optionsChip');
   const downloadOptionsList = document.getElementById('downloadOptionsList');
 
   const faqButtons = document.querySelectorAll('.faq-question');
 
-  const demoToast = document.getElementById('demoToast');
+  const appToast = document.getElementById('appToast');
   const toastMessage = document.getElementById('toastMessage');
   const toastClose = document.getElementById('toastClose');
 
@@ -90,7 +86,6 @@
       return { ok: false, reason: 'empty' };
     }
 
-    // Add https:// if a user types e.g. "youtube.com/watch?v=..."
     const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 
     let parsed;
@@ -100,7 +95,6 @@
       return { ok: false, reason: 'invalid' };
     }
 
-    // Reject URLs without a proper domain (like "https://hello")
     if (!parsed.hostname.includes('.') || /\s/.test(trimmed)) {
       return { ok: false, reason: 'invalid' };
     }
@@ -112,20 +106,15 @@
     return { ok: true, url: parsed, formatted: parsed.href };
   }
 
-  // --- Helper: Detect Supported Platform ---
-  function detectPlatform(hostname) {
+  // --- Helper: Check if URL belongs to a restricted social platform ---
+  function findRestrictedPlatform(hostname) {
     const host = hostname.toLowerCase();
-
-    for (const platform of Object.values(config.platforms)) {
-      const matched = platform.hostnames.some(
-        (allowed) => host === allowed || host.endsWith(`.${allowed}`)
-      );
-      if (matched) {
-        return platform;
-      }
-    }
-
-    return null;
+    const list = config.restrictedPlatforms || [];
+    return (
+      list.find((platform) =>
+        platform.hostnames.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))
+      ) || null
+    );
   }
 
   // --- Helper: Detect Direct Public Media File URL ---
@@ -139,7 +128,7 @@
         return {
           kind,
           ext: matchedExt.replace('.', '').toUpperCase(),
-          label: `Direct ${kind.charAt(0).toUpperCase()}${kind.slice(1)}`
+          label: `${matchedExt.replace('.', '').toUpperCase()} ${kind.charAt(0).toUpperCase()}${kind.slice(1)}`
         };
       }
     }
@@ -155,21 +144,29 @@
     return `mediasave-file.${(fallbackExt || 'mp4').toLowerCase()}`;
   }
 
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
   function resetLivePlayers() {
     previewVideo.pause();
     previewVideo.removeAttribute('src');
+    previewVideo.onerror = null;
     previewVideo.load();
     previewVideo.hidden = true;
 
     previewAudio.pause();
     previewAudio.removeAttribute('src');
+    previewAudio.onerror = null;
     previewAudio.load();
     previewAudioWrap.hidden = true;
 
-    previewThumbnail.hidden = false;
-    previewDuration.hidden = false;
-    previewTag.textContent = 'Demo Preview';
-    previewTag.classList.remove('is-direct');
+    previewThumbnail.onerror = null;
+    previewThumbnail.removeAttribute('src');
+    previewThumbnail.hidden = true;
   }
 
   // --- Helper: Status Message ---
@@ -189,24 +186,22 @@
   function showToast(message) {
     clearTimeout(toastTimer);
     toastMessage.textContent = message;
-    demoToast.hidden = false;
+    appToast.hidden = false;
     toastTimer = setTimeout(() => {
-      demoToast.hidden = true;
+      appToast.hidden = true;
     }, 5000);
   }
 
   toastClose.addEventListener('click', () => {
     clearTimeout(toastTimer);
-    demoToast.hidden = true;
+    appToast.hidden = true;
   });
 
-  // --- Helper: Sync Platform Badge & Active Chip ---
+  // --- Helper: Live Detection Badge ---
   function updateLiveDetection() {
     const value = mediaUrlInput.value;
     clearBtn.hidden = value.length === 0;
-
-    // Reset active highlights on platform buttons
-    platformButtons.forEach((btn) => btn.classList.remove('is-active'));
+    if (sampleFileBtn) sampleFileBtn.classList.remove('is-active');
 
     const parsed = parseMediaUrl(value);
     if (!parsed.ok) {
@@ -215,25 +210,12 @@
       return null;
     }
 
-    const platform = detectPlatform(parsed.url.hostname);
-    if (platform) {
-      detectedBadge.dataset.platform = platform.id;
-      detectedPlatformText.textContent = platform.name;
-      detectedBadge.hidden = false;
-
-      const matchingBtn = document.querySelector(`.platform-item[data-sample="${platform.id}"]`);
-      if (matchingBtn) matchingBtn.classList.add('is-active');
-      return { type: 'platform', platform };
-    }
-
     const directMedia = detectDirectMedia(parsed.url);
     if (directMedia) {
       detectedBadge.dataset.platform = 'direct';
       detectedPlatformText.textContent = directMedia.label;
       detectedBadge.hidden = false;
-
-      const directBtn = document.querySelector('.platform-item[data-sample="direct"]');
-      if (directBtn) directBtn.classList.add('is-active');
+      if (sampleFileBtn) sampleFileBtn.classList.add('is-active');
       return { type: 'direct', directMedia };
     }
 
@@ -242,15 +224,7 @@
     return null;
   }
 
-  // --- Helper: Human-readable file size ---
-  function formatFileSize(bytes) {
-    if (!Number.isFinite(bytes) || bytes <= 0) return '';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  }
-
-  // --- Helper: Toggle Loading State on Fetch Button ---
+  // --- Helper: Toggle Loading State ---
   function setLoading(isLoading) {
     fetchBtn.disabled = isLoading;
     pasteBtn.disabled = isLoading;
@@ -259,13 +233,13 @@
     fetchBtnLabel.textContent = isLoading ? 'Fetching...' : 'Fetch Media';
   }
 
-  // --- Helper: Real Download for Direct Public Media URLs ---
+  // --- Helper: Real File Download ---
   async function downloadDirectFile(url, fileName, buttonEl, openLinkEl, saveNoteEl) {
     const labelSpan = buttonEl.querySelector('span');
     const originalText = labelSpan ? labelSpan.textContent : 'Download File';
 
     buttonEl.disabled = true;
-    if (labelSpan) labelSpan.textContent = 'Saving...';
+    if (labelSpan) labelSpan.textContent = 'Downloading...';
 
     try {
       const response = await fetch(url);
@@ -286,16 +260,15 @@
       setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
       showToast(
         sizeText
-          ? `Download started: ${fileName} (${sizeText}). Check File Manager → Downloads.`
-          : `Download started: ${fileName}. Check File Manager → Downloads.`
+          ? `Downloaded: ${fileName} (${sizeText}). Check File Manager → Downloads.`
+          : `Downloaded: ${fileName}. Check File Manager → Downloads.`
       );
       if (saveNoteEl) {
         saveNoteEl.classList.remove('is-cors');
         saveNoteEl.innerHTML =
-          '<strong>Download started!</strong> Open your phone’s <strong>File Manager → Downloads</strong> folder to find the saved file.';
+          '<strong>Download started!</strong> Open your phone’s <strong>File Manager → Downloads</strong> folder to find the file.';
       }
     } catch {
-      // Avoid mobile popup blockers: highlight the real tap-to-open anchor instead
       if (openLinkEl) {
         openLinkEl.classList.add('option-btn-highlight');
         openLinkEl.focus();
@@ -303,10 +276,10 @@
       if (saveNoteEl) {
         saveNoteEl.classList.add('is-cors');
         saveNoteEl.innerHTML =
-          '<strong>Direct auto-save was blocked by the file server.</strong> Tap <strong>Open Direct Link</strong> above, then long-press the media (or tap Chrome <strong>⋮ → Download</strong>) to save it into <strong>Downloads</strong>.';
+          '<strong>Auto-download was blocked by the remote server.</strong> Tap <strong>Open Direct Link</strong> above, then long-press the media (or tap Chrome <strong>⋮ → Download</strong>) to save it into <strong>Downloads</strong>.';
       }
       showToast(
-        `Server blocked auto-download for ${fileName}. Tap "Open Direct Link" and save it from Chrome.`
+        `Remote server blocked auto-download for ${fileName}. Tap "Open Direct Link" to save it from Chrome.`
       );
     } finally {
       buttonEl.disabled = false;
@@ -314,20 +287,15 @@
     }
   }
 
-  // --- Helper: Render Direct Public Media Preview & Download Button ---
+  // --- Helper: Render Real Direct Media Preview ---
   function renderDirectMediaPreview(directMedia, parsedUrl) {
     resetLivePlayers();
 
     const fileName = extractFileName(parsedUrl, directMedia.ext);
 
-    previewThumbnail.hidden = true;
-    previewDuration.hidden = true;
-    previewTag.textContent = 'Direct File';
-    previewTag.classList.add('is-direct');
-
     const handleMediaError = () => {
       previewNote.textContent =
-        'Could not load an inline preview for this URL (it may be broken, private, or block embedding). You can still try Open Direct Link below.';
+        'Could not load an inline preview for this link (it may be broken, private, or block embedding). You can still try Open Direct Link below.';
     };
 
     if (directMedia.kind === 'video') {
@@ -352,17 +320,8 @@
     previewTitle.textContent = fileName;
     previewAuthor.textContent = `${directMedia.ext} public media file`;
     previewNote.textContent =
-      'Real direct-file mode: MediaSave loads your public file URL straight in the browser with no scraping or bypass.';
+      'Loaded straight from your file URL in the browser. Tap Download File below to save it to your device.';
     previewUrlText.textContent = parsedUrl.href;
-
-    if (optionsSubtitle) {
-      optionsSubtitle.textContent =
-        'Tap Download File to save straight into your device’s File Manager → Downloads folder.';
-    }
-    if (optionsChip) {
-      optionsChip.textContent = 'Direct File Ready';
-      optionsChip.classList.add('is-direct');
-    }
 
     downloadOptionsList.innerHTML = '';
 
@@ -383,7 +342,7 @@
 
     const subtitle = document.createElement('p');
     subtitle.className = 'option-subtitle';
-    subtitle.textContent = `${fileName} · Direct browser download`;
+    subtitle.textContent = fileName;
 
     info.appendChild(title);
     info.appendChild(subtitle);
@@ -439,89 +398,6 @@
     resultState.hidden = false;
   }
 
-  // --- Helper: Render Demo Preview Card & Download Options ---
-  function renderDemoPreview(platform, parsedUrl) {
-    resetLivePlayers();
-    const demo = platform.demo;
-
-    previewThumbnail.onerror = null;
-    previewThumbnail.src = demo.thumbnail;
-    previewThumbnail.alt = `${platform.name} demo preview thumbnail`;
-    previewDuration.textContent = demo.duration;
-
-    previewPlatformPill.textContent = platform.name;
-    previewPlatformPill.dataset.platform = platform.id;
-    previewHost.textContent = parsedUrl.hostname.replace(/^www\./i, '');
-
-    previewTitle.textContent = demo.title;
-    previewAuthor.textContent = demo.author;
-    previewNote.textContent =
-      'This is a frontend-only demo preview. No third-party media is scraped, bypassed, or downloaded.';
-    previewUrlText.textContent = parsedUrl.href;
-
-    if (optionsSubtitle) {
-      optionsSubtitle.textContent =
-        'Select a preview format below (demo UI only — no file download is triggered).';
-    }
-    if (optionsChip) {
-      optionsChip.textContent = 'Demo Mode';
-      optionsChip.classList.remove('is-direct');
-    }
-
-    // Build download option rows safely via DOM APIs
-    downloadOptionsList.innerHTML = '';
-
-    demo.options.forEach((opt) => {
-      const row = document.createElement('div');
-      row.className = 'option-row';
-
-      const meta = document.createElement('div');
-      meta.className = 'option-meta';
-
-      const badge = document.createElement('span');
-      badge.className = `option-format-badge${opt.type === 'audio' ? ' is-audio' : ''}`;
-      badge.textContent = opt.format;
-
-      const info = document.createElement('div');
-      const title = document.createElement('p');
-      title.className = 'option-title';
-      title.textContent = opt.quality;
-
-      const subtitle = document.createElement('p');
-      subtitle.className = 'option-subtitle';
-      subtitle.textContent = opt.detail;
-
-      info.appendChild(title);
-      info.appendChild(subtitle);
-      meta.appendChild(badge);
-      meta.appendChild(info);
-
-      const actionBtn = document.createElement('button');
-      actionBtn.type = 'button';
-      actionBtn.className = 'option-btn';
-      actionBtn.innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 4V15M12 15L7.5 10.5M12 15L16.5 10.5M5 19H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Preview Option</span>
-      `;
-
-      actionBtn.addEventListener('click', () => {
-        showToast(
-          `Demo mode: "${opt.quality} (${opt.format})" is UI-only. MediaSave does not scrape, bypass DRM, or trigger fake downloads.`
-        );
-      });
-
-      row.appendChild(meta);
-      row.appendChild(actionBtn);
-      downloadOptionsList.appendChild(row);
-    });
-
-    emptyState.hidden = true;
-    loadingState.hidden = true;
-    resultState.hidden = false;
-  }
-
   // --- Event: Input typing & clear ---
   mediaUrlInput.addEventListener('input', () => {
     updateLiveDetection();
@@ -561,7 +437,7 @@
       const cleaned = clipboardText.trim();
 
       if (!cleaned) {
-        showStatus('info', 'Your clipboard looks empty. Copy a video link first, then click Paste Link.');
+        showStatus('info', 'Your clipboard is empty. Copy a direct media file link first, then tap Paste Link.');
         mediaUrlInput.focus();
         return;
       }
@@ -573,23 +449,26 @@
       if (!parsed.ok) {
         showStatus(
           'error',
-          'That clipboard text does not look like a valid URL. Try pasting a YouTube, Instagram, Facebook, or direct .mp4/.mp3 link.'
-        );
-      } else if (detected && detected.type === 'platform') {
-        showStatus(
-          'success',
-          `${detected.platform.name} link pasted and detected! Click "Fetch Media" to see the demo preview.`
+          'That clipboard text does not look like a valid URL. Paste a direct .mp4, .mp3, .jpg, or .png link.'
         );
       } else if (detected && detected.type === 'direct') {
         showStatus(
           'success',
-          `${detected.directMedia.label} link detected! Click "Fetch Media" to preview and download.`
+          `${detected.directMedia.label} link pasted! Tap "Fetch Media" to preview and download.`
         );
       } else {
-        showStatus(
-          'error',
-          `Link pasted, but "${parsed.url.hostname}" is not a supported platform or direct media file URL (.mp4, .mp3, .jpg, etc.).`
-        );
+        const restricted = findRestrictedPlatform(parsed.url.hostname);
+        if (restricted) {
+          showStatus(
+            'error',
+            `${restricted.name} page links cannot be downloaded directly in the browser without an authorized official API. Please paste a direct file URL (.mp4, .mp3, .jpg, .png).`
+          );
+        } else {
+          showStatus(
+            'error',
+            `That link does not end with a supported media extension (.mp4, .webm, .mp3, .wav, .jpg, .png, etc.).`
+          );
+        }
       }
 
       mediaUrlInput.focus();
@@ -602,35 +481,19 @@
     }
   });
 
-  // --- Event: Clickable Platform Icons (Load Demo / Direct Sample URL) ---
-  platformButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.sample;
-
-      if (key === 'direct') {
-        const directUrl = new URL(config.directSamplePath, window.location.href).href;
-        mediaUrlInput.value = directUrl;
-        updateLiveDetection();
-        showStatus(
-          'success',
-          'Loaded a real sample direct image file. Tap "Fetch Media" to preview and save it to your Downloads folder.'
-        );
-        mediaUrlInput.focus();
-        return;
-      }
-
-      const platform = config.platforms[key];
-      if (!platform) return;
-
-      mediaUrlInput.value = platform.sampleUrl;
+  // --- Event: Try Sample File Button (Real downloadable file) ---
+  if (sampleFileBtn) {
+    sampleFileBtn.addEventListener('click', () => {
+      const sampleUrl = new URL(config.directSamplePath, window.location.href).href;
+      mediaUrlInput.value = sampleUrl;
       updateLiveDetection();
       showStatus(
-        'info',
-        `Loaded a sample ${platform.name} link. Click "Fetch Media" to preview how the demo state works.`
+        'success',
+        'Sample image file loaded. Tap "Fetch Media" to preview and save it to your Downloads folder.'
       );
       mediaUrlInput.focus();
     });
-  });
+  }
 
   // --- Event: Form Submit ("Fetch Media") ---
   mediaForm.addEventListener('submit', (event) => {
@@ -641,70 +504,70 @@
     const parsed = parseMediaUrl(mediaUrlInput.value);
 
     if (!parsed.ok) {
+      resetLivePlayers();
       resultState.hidden = true;
       loadingState.hidden = true;
       emptyState.hidden = false;
 
       if (parsed.reason === 'empty') {
-        showStatus('error', 'Please enter or paste a link before clicking Fetch Media.');
+        showStatus('error', 'Please enter or paste a direct media file link first.');
       } else {
         showStatus(
           'error',
-          'Invalid link format. Please enter a valid URL such as a direct .mp4/.mp3 link or tap a platform icon below.'
+          'Invalid URL format. Please enter a valid direct link like https://example.com/video.mp4.'
         );
       }
       mediaUrlInput.focus();
       return;
     }
 
-    const platform = detectPlatform(parsed.url.hostname);
-    const directMedia = !platform ? detectDirectMedia(parsed.url) : null;
-
-    if (!platform && !directMedia) {
+    const restricted = findRestrictedPlatform(parsed.url.hostname);
+    if (restricted) {
+      resetLivePlayers();
       resultState.hidden = true;
       loadingState.hidden = true;
       emptyState.hidden = false;
       showStatus(
         'error',
-        `Unsupported link (${parsed.url.hostname}). Use a direct public media file URL (.mp4, .mp3, .webm, .jpg, .png) or YouTube/Instagram/Facebook for demo preview.`
+        `${restricted.name} links cannot be downloaded directly in the browser without an authorized official API. Please paste a direct public file URL (.mp4, .webm, .mp3, .jpg, .png).`
       );
       return;
     }
 
-    // Update input with normalized URL and start loading animation
+    const directMedia = detectDirectMedia(parsed.url);
+    if (!directMedia) {
+      resetLivePlayers();
+      resultState.hidden = true;
+      loadingState.hidden = true;
+      emptyState.hidden = false;
+      showStatus(
+        'error',
+        `Unsupported link (${parsed.url.hostname}). Paste a direct media file URL ending in .mp4, .webm, .mp3, .wav, .jpg, .png, or .webp.`
+      );
+      return;
+    }
+
     mediaUrlInput.value = parsed.formatted;
     updateLiveDetection();
     setLoading(true);
 
     emptyState.hidden = true;
     resultState.hidden = true;
-    loadingSubtitle.textContent = directMedia
-      ? `Detected ${directMedia.label} — preparing real preview & download…`
-      : `Detected ${platform.name} link — preparing demo preview…`;
+    loadingSubtitle.textContent = `Loading ${directMedia.label} preview…`;
     loadingState.hidden = false;
 
-    // Smoothly scroll preview area into view on smaller screens
     if (window.innerWidth < 768) {
       loadingState.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     activeFetchTimer = setTimeout(() => {
       setLoading(false);
-
-      if (directMedia) {
-        renderDirectMediaPreview(directMedia, parsed.url);
-        showStatus(
-          'success',
-          `${directMedia.label} ready! Preview it below and click "Download File" to save it.`
-        );
-      } else {
-        renderDemoPreview(platform, parsed.url);
-        showStatus(
-          'success',
-          `${platform.name} detected! Showing a frontend-only demo preview below (no unauthorized scraping or fake downloads).`
-        );
-      }
-    }, config.demoLoadDelayMs);
+      renderDirectMediaPreview(directMedia, parsed.url);
+      showStatus(
+        'success',
+        `${directMedia.label} ready! Preview it below and tap "Download File" to save it.`
+      );
+    }, config.fetchTransitionMs);
   });
 
   // --- Mobile Navigation Toggle ---
@@ -730,7 +593,6 @@
       const panelId = btn.getAttribute('aria-controls');
       const panel = document.getElementById(panelId);
 
-      // Close other open items for a cleaner accordion experience
       faqButtons.forEach((otherBtn) => {
         if (otherBtn !== btn) {
           otherBtn.setAttribute('aria-expanded', 'false');
@@ -744,7 +606,7 @@
     });
   });
 
-  // --- Accessible Modals (About, Contact, Privacy Policy) ---
+  // --- Accessible Modals ---
   let activeModal = null;
   let lastFocusedTrigger = null;
 
@@ -795,7 +657,7 @@
     }
   });
 
-  // --- Contact Form (Frontend-only validation & demo confirmation) ---
+  // --- Contact Form Validation ---
   contactForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const name = document.getElementById('contactName').value.trim();
@@ -817,7 +679,7 @@
     }
 
     contactFeedback.classList.add('is-success');
-    contactFeedback.textContent = `Thanks, ${name}! Your demo message was validated locally (no backend email was sent).`;
+    contactFeedback.textContent = `Thanks, ${name}! Your message was validated locally (no email backend is connected yet).`;
     contactFeedback.hidden = false;
     contactForm.reset();
   });

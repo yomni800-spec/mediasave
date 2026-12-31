@@ -1,14 +1,14 @@
 # MediaSave
 
-A clean, modern, mobile-first frontend interface for previewing media links and downloading direct public media files.
+A clean, modern, mobile-first web tool for previewing and downloading direct public media files straight to your device's **Downloads** folder.
 
 ## Features
 
-- **Premium Blue & White UI** — Mobile-first responsive design with rounded buttons and smooth micro-interactions.
-- **Paste Link & URL Validation** — Clipboard paste support with clear manual fallback and instant error feedback for invalid links.
-- **Platform Detection** — Automatically detects **YouTube**, **Instagram**, and **Facebook** links (demo preview mode — no unauthorized scraping, DRM bypass, or fake downloads).
-- **Direct Public Media Mode** — Paste a direct public `.mp4`, `.webm`, `.mp3`, `.wav`, `.jpg`, `.png`, etc. URL for live browser preview and real file download (when the remote server allows CORS; otherwise opens directly in a new tab).
-- **Accessible Extras** — Smooth FAQ accordion, mobile navigation drawer, and About / Contact / Privacy Policy modals.
+- **Premium Blue & White UI** — Mobile-first responsive design with rounded buttons and smooth interactions.
+- **Paste Link & URL Validation** — Clipboard paste support with manual fallback and clear error messages.
+- **Real Direct Media Preview & Download** — Supports direct public **Video** (`.mp4`, `.webm`, `.ogg`, `.mov`), **Audio** (`.mp3`, `.wav`, `.m4a`, `.aac`, `.oga`), and **Image** (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`) URLs with live preview, blob download (with file size notification), and an **Open Direct Link** fallback if a remote server restricts CORS.
+- **No Demo Mode / No Scraping** — Does not show fake/demo preview options or scrape YouTube, Instagram, or Facebook without an official authorized API.
+- **Accessible Extras** — FAQ accordion, mobile navigation drawer, and About / Contact / Privacy Policy modals.
 
 ## Project Structure
 
@@ -18,10 +18,8 @@ mediasave/
 ├── css/
 │   └── styles.css      # Blue & white design system (mobile-first)
 ├── js/
-│   ├── config.js       # Platform rules, extensions & demo metadata
-│   └── app.js          # UI interactions, validation & direct download logic
+│   ├── config.js       # Supported extensions, sample file & restricted hosts
+│   └── app.js          # Validation, live preview & direct download logic
 └── assets/
-    ├── youtube-preview.jpg
-    ├── instagram-preview.jpg
-    └── facebook-preview.jpg
+    └── youtube-preview.jpg  # Used as the real downloadable sample image file
 ```
